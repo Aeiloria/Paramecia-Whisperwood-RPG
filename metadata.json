@@ -1,0 +1,6 @@
+{
+  "name": "Paramecia: Chronicles of Whisperwood",
+  "description": "An atmospheric text-based RPG set in the homebrew universe of Paramecia, exploring the enigmatic depths of the Whisperwood through relationship-based interactions, quests, communion dialogues, and lore discovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

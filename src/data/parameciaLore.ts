@@ -1,0 +1,743 @@
+import { CharacterClass, CharacterAttributes, Item, LocationNode, Quest, LoreEntry, Enemy, NPC } from '../types/game';
+
+export interface ClassArchetype {
+  id: CharacterClass;
+  name: string;
+  tagline: string;
+  description: string;
+  baseAttributes: CharacterAttributes;
+  startingHp: number;
+  startingMana: number;
+  startingEquipment: {
+    mainHand: Item;
+    armor: Item;
+    relic?: Item;
+    consumables: Item[];
+  };
+  startingSpells: string[];
+  avatarIcon: string;
+}
+
+export const CLASS_ARCHETYPES: Record<CharacterClass, ClassArchetype> = {
+  'Sporeweaver': {
+    id: 'Sporeweaver',
+    name: 'Sporeweaver Alchemist',
+    tagline: 'Master of Fungal Symbiosis & Spore Encodings',
+    description: 'You commune with the mycelial underground of Paramecia, coaxing psychoactive and bioluminescent spores into protective barriers, corrosive mists, and revitalizing remedies.',
+    baseAttributes: {
+      vigor: 10,
+      agility: 12,
+      resonance: 16,
+      insight: 15,
+      cunning: 11,
+    },
+    startingHp: 24,
+    startingMana: 35,
+    startingEquipment: {
+      mainHand: {
+        id: 'spore_staff_01',
+        name: 'Glowcap Spore-Staff',
+        type: 'weapon',
+        rarity: 'uncommon',
+        description: 'A polished birch branch tipped with a pulsating amber glowcap that hums with mycorrhizal resonance.',
+        icon: 'Wand2',
+        effects: { damage: 6, statBonus: { resonance: 2 } },
+        value: 40,
+        isEquipped: true,
+        slot: 'mainHand',
+      },
+      armor: {
+        id: 'mycelial_robes_01',
+        name: 'Woven Mycelium Vestment',
+        type: 'armor',
+        rarity: 'uncommon',
+        description: 'Tightly knit fungal silks that cushion blows and absorb toxic spores from the air.',
+        icon: 'Shield',
+        effects: { armorClassBonus: 11, restoreMana: 2 },
+        value: 35,
+        isEquipped: true,
+        slot: 'armor',
+      },
+      relic: {
+        id: 'spore_pouch_01',
+        name: 'Pouch of Resonant Spores',
+        type: 'relic',
+        rarity: 'rare',
+        description: 'A satchel of rare Whisperwood spores that whisper faintly when danger nears.',
+        icon: 'Sparkles',
+        effects: { statBonus: { insight: 1 } },
+        value: 50,
+        isEquipped: true,
+        slot: 'relic',
+      },
+      consumables: [
+        {
+          id: 'potion_heal_01',
+          name: 'Bioluminescent Salve',
+          type: 'consumable',
+          rarity: 'common',
+          description: 'A soothing emerald gel distilled from luminescent shelf mushrooms. Restores 16 HP.',
+          icon: 'FlaskRound',
+          effects: { healHp: 16 },
+          value: 15,
+          quantity: 2,
+        },
+        {
+          id: 'spore_bomb_01',
+          name: 'Choking Spore Flask',
+          type: 'consumable',
+          rarity: 'uncommon',
+          description: 'A fragile glass phial filled with suffocating fungal powder. Deals 12 damage to enemies in combat.',
+          icon: 'Bomb',
+          effects: { damage: 12 },
+          value: 25,
+          quantity: 1,
+        }
+      ]
+    },
+    startingSpells: ['Spore Veil', 'Mycelial Mend', 'Corrosive Spore-Burst'],
+    avatarIcon: 'Trees',
+  },
+  'Barkwarden': {
+    id: 'Barkwarden',
+    name: 'Barkwarden Defender',
+    tagline: 'Ironclad Sentinel of Ancient Heartwood',
+    description: 'Sworn protectors of Paramecia’s sacred elder trees. Hardened by bark-grafted ironplate, they wield heavy botanical halberds to repel blighted encroachers and predatory fauna.',
+    baseAttributes: {
+      vigor: 16,
+      agility: 10,
+      resonance: 9,
+      insight: 12,
+      cunning: 10,
+    },
+    startingHp: 34,
+    startingMana: 15,
+    startingEquipment: {
+      mainHand: {
+        id: 'ironwood_axe_01',
+        name: 'Heartwood Cleaver',
+        type: 'weapon',
+        rarity: 'uncommon',
+        description: 'A broad bearded axe forged from petrified ironwood and tempered in sap.',
+        icon: 'Sword',
+        effects: { damage: 9, statBonus: { vigor: 1 } },
+        value: 45,
+        isEquipped: true,
+        slot: 'mainHand',
+      },
+      armor: {
+        id: 'bark_plate_01',
+        name: 'Grafted Ironbark Cuirass',
+        type: 'armor',
+        rarity: 'uncommon',
+        description: 'Thick plates of cured ironwood bark strapped over ringmail.',
+        icon: 'ShieldAlert',
+        effects: { armorClassBonus: 14, hpBonus: 5 },
+        value: 50,
+        isEquipped: true,
+        slot: 'armor',
+      },
+      consumables: [
+        {
+          id: 'potion_heal_01',
+          name: 'Bioluminescent Salve',
+          type: 'consumable',
+          rarity: 'common',
+          description: 'Restores 16 HP.',
+          icon: 'FlaskRound',
+          effects: { healHp: 16 },
+          value: 15,
+          quantity: 3,
+        }
+      ]
+    },
+    startingSpells: ['Ironbark Stance', 'Sap Shield', 'Unyielding Root'],
+    avatarIcon: 'Shield',
+  },
+  'Mist-Stalker': {
+    id: 'Mist-Stalker',
+    name: 'Mist-Stalker Ranger',
+    tagline: 'Silent Hunter of the Murmuring Canopy',
+    description: 'Navigators of the upper Whisperwood fog. They tread softly upon damp moss and leap between massive canopy branches with lethal bowmanship and stealth.',
+    baseAttributes: {
+      vigor: 11,
+      agility: 16,
+      resonance: 10,
+      insight: 14,
+      cunning: 14,
+    },
+    startingHp: 26,
+    startingMana: 20,
+    startingEquipment: {
+      mainHand: {
+        id: 'cilia_bow_01',
+        name: 'Flexible Yew Cilia-Bow',
+        type: 'weapon',
+        rarity: 'uncommon',
+        description: 'Strung with resilient silken cilia thread; silent and deadly at range.',
+        icon: 'Crosshair',
+        effects: { damage: 8, statBonus: { agility: 2 } },
+        value: 45,
+        isEquipped: true,
+        slot: 'mainHand',
+      },
+      armor: {
+        id: 'stalker_leather_01',
+        name: 'Mist-Tanned Stalker Garb',
+        type: 'armor',
+        rarity: 'uncommon',
+        description: 'Supple leather imbued with crushed lichen that dampens footfalls.',
+        icon: 'Shirt',
+        effects: { armorClassBonus: 12, statBonus: { agility: 1 } },
+        value: 40,
+        isEquipped: true,
+        slot: 'armor',
+      },
+      consumables: [
+        {
+          id: 'potion_heal_01',
+          name: 'Bioluminescent Salve',
+          type: 'consumable',
+          rarity: 'common',
+          description: 'Restores 16 HP.',
+          icon: 'FlaskRound',
+          effects: { healHp: 16 },
+          value: 15,
+          quantity: 2,
+        },
+        {
+          id: 'smoke_phial_01',
+          name: 'Mist Spore Phial',
+          type: 'consumable',
+          rarity: 'common',
+          description: 'Creates a blinding cloud of vapor for instantaneous escape or advantage.',
+          icon: 'CloudFog',
+          effects: { damage: 4 },
+          value: 20,
+          quantity: 1,
+        }
+      ]
+    },
+    startingSpells: ['Shadow Step', 'Silken Snare', 'Precision Volley'],
+    avatarIcon: 'Compass',
+  },
+  'Cellular Arcanist': {
+    id: 'Cellular Arcanist',
+    name: 'Cellular Arcanist',
+    tagline: 'Scholar of Proto-Life & Cytoplasmic Mana',
+    description: 'An esoteric scholar investigating the cellular building blocks of Paramecia. They manipulate osmotic barriers, cytoplasmic energy surges, and microscopic bio-resonance.',
+    baseAttributes: {
+      vigor: 9,
+      agility: 11,
+      resonance: 17,
+      insight: 16,
+      cunning: 12,
+    },
+    startingHp: 22,
+    startingMana: 42,
+    startingEquipment: {
+      mainHand: {
+        id: 'arcane_focus_01',
+        name: 'Osmotic Crystal Wand',
+        type: 'weapon',
+        rarity: 'rare',
+        description: 'Channels concentrated cytoplasmic energy into searing elemental beams.',
+        icon: 'Sparkle',
+        effects: { damage: 7, statBonus: { resonance: 3 } },
+        value: 55,
+        isEquipped: true,
+        slot: 'mainHand',
+      },
+      armor: {
+        id: 'arcanist_robes_01',
+        name: 'Membrane-Lined Mantle',
+        type: 'armor',
+        rarity: 'uncommon',
+        description: 'Robes lined with semi-permeable membrane that deflects magical discharge.',
+        icon: 'Layers',
+        effects: { armorClassBonus: 10, manaBonus: 10 },
+        value: 40,
+        isEquipped: true,
+        slot: 'armor',
+      },
+      consumables: [
+        {
+          id: 'mana_nectar_01',
+          name: 'Amber Nectar Phial',
+          type: 'consumable',
+          rarity: 'uncommon',
+          description: 'Sweet condensed sap that restores 25 Mana.',
+          icon: 'Droplet',
+          effects: { restoreMana: 25 },
+          value: 20,
+          quantity: 2,
+        }
+      ]
+    },
+    startingSpells: ['Cytoplasmic Bolt', 'Osmotic Barrier', 'Membrane Rupture'],
+    avatarIcon: 'Atom',
+  },
+  'Relic Forager': {
+    id: 'Relic Forager',
+    name: 'Relic Forager',
+    tagline: 'Scavenger of Forgotten Epochs & Monoliths',
+    description: 'An opportunistic explorer braving the dangerous depths of the Whisperwood to unearth pre-calamity relics, strange fossilized organelles, and trade goods.',
+    baseAttributes: {
+      vigor: 12,
+      agility: 13,
+      resonance: 11,
+      insight: 15,
+      cunning: 16,
+    },
+    startingHp: 28,
+    startingMana: 22,
+    startingEquipment: {
+      mainHand: {
+        id: 'forager_blade_01',
+        name: 'Obsidian Trench Knife',
+        type: 'weapon',
+        rarity: 'uncommon',
+        description: 'A serrated obsidian blade suited for hacking through tangled roots and beast hide.',
+        icon: 'Sword',
+        effects: { damage: 7, statBonus: { cunning: 2 } },
+        value: 38,
+        isEquipped: true,
+        slot: 'mainHand',
+      },
+      armor: {
+        id: 'forager_vest_01',
+        name: 'Reinforced Traveler’s Greatcoat',
+        type: 'armor',
+        rarity: 'uncommon',
+        description: 'Studded leather coat bristling with hidden pockets and utility pouches.',
+        icon: 'Backpack',
+        effects: { armorClassBonus: 12, statBonus: { insight: 1 } },
+        value: 42,
+        isEquipped: true,
+        slot: 'armor',
+      },
+      consumables: [
+        {
+          id: 'potion_heal_01',
+          name: 'Bioluminescent Salve',
+          type: 'consumable',
+          rarity: 'common',
+          description: 'Restores 16 HP.',
+          icon: 'FlaskRound',
+          effects: { healHp: 16 },
+          value: 15,
+          quantity: 2,
+        }
+      ]
+    },
+    startingSpells: ['Appraise Weakness', 'Grapple Hook', 'Blight Snare'],
+    avatarIcon: 'Scroll',
+  }
+};
+
+export const WHISPERWOOD_LOCATIONS: Record<string, LocationNode> = {
+  'mycel_haven': {
+    id: 'mycel_haven',
+    name: 'Mycel Haven Outpost',
+    title: 'The Safe Hollow',
+    biome: 'Bioluminescent Grove',
+    description: 'A serene sanctum carved inside the trunk of a gargantuan Elder Willow. Sporeweavers trade dried glowcaps and tell rumors of strange vibrations pulsing from the forest heart.',
+    dangerLevel: 'Safe',
+    connectedLocations: ['murmuring_glen', 'canopy_bridge', 'spore_spires'],
+    isDiscovered: true,
+    coordinates: { x: 20, y: 50 },
+    ambientWhisper: '"The roots remember what the leaves forget... Beware the red spore rain."',
+    icon: 'Home',
+  },
+  'murmuring_glen': {
+    id: 'murmuring_glen',
+    name: 'The Murmuring Glen',
+    title: 'The Whispering Glade',
+    biome: 'Ancient Whispering Woods',
+    description: 'Moss-draped birch trees whose bark forms twisting visage-like patterns. The wind here carries distinct voices in forgotten Paramecian dialects.',
+    dangerLevel: 'Low',
+    connectedLocations: ['mycel_haven', 'cilia_pools', 'blighted_hollow'],
+    isDiscovered: true,
+    coordinates: { x: 42, y: 35 },
+    ambientWhisper: '"Three steps left of the weeping stone, lies the key that was never forged..."',
+    icon: 'Trees',
+  },
+  'cilia_pools': {
+    id: 'cilia_pools',
+    name: 'The Cilia Pools',
+    title: 'The Luminescent Shallows',
+    biome: 'Proto-aquatic Wetland',
+    description: 'Shallow basins of liquid membrane teeming with undulating hair-like cilia. Bioluminescent algae pulses in harmonic waves, attracting both curious scholars and hungry predators.',
+    dangerLevel: 'Moderate',
+    connectedLocations: ['murmuring_glen', 'sunken_monolith'],
+    isDiscovered: false,
+    coordinates: { x: 65, y: 22 },
+    ambientWhisper: '"Drink not the silver ripples without speaking the ward of the water..."',
+    icon: 'Droplets',
+  },
+  'spore_spires': {
+    id: 'spore_spires',
+    name: 'The Towering Spore Spires',
+    title: 'Canopy of Giants',
+    biome: 'Giant Mushroom Forest',
+    description: 'Colossal polypores and towering fungal columns that reach into the misty canopy. Airborne pollen shimmers like stardust, but dense spores can induce wild hallucinations.',
+    dangerLevel: 'Moderate',
+    connectedLocations: ['mycel_haven', 'blighted_hollow', 'heartwood_shrine'],
+    isDiscovered: false,
+    coordinates: { x: 38, y: 75 },
+    ambientWhisper: '"Breathe deep the yellow dust to see the unseen pathways between the bark..."',
+    icon: 'Mountain',
+  },
+  'blighted_hollow': {
+    id: 'blighted_hollow',
+    name: 'The Blighted Hollow',
+    title: 'The Crimson Rot',
+    biome: 'Corrupted Fungal Thicket',
+    description: 'Here the natural green bioluminescence is drowned in a sickly crimson glow. Parasitic vines wrap around dying elder trees, and mutated Blight-Creepers skitter in the undergrowth.',
+    dangerLevel: 'High',
+    connectedLocations: ['murmuring_glen', 'spore_spires', 'heartwood_shrine'],
+    isDiscovered: false,
+    coordinates: { x: 60, y: 65 },
+    ambientWhisper: '"It hunger... the marrow of Paramecia turns to ash... burn the red tendrils..."',
+    icon: 'Skull',
+  },
+  'sunken_monolith': {
+    id: 'sunken_monolith',
+    name: 'The Sunken Cytoplasm Monolith',
+    title: 'Relic of the First Organelle',
+    biome: 'Ancient Precursor Ruins',
+    description: 'Half-submerged in petrified sap, an ancient monolith carved from iridescent organelle-stone hums with prehistoric arcane frequencies.',
+    dangerLevel: 'High',
+    connectedLocations: ['cilia_pools', 'heartwood_shrine'],
+    isDiscovered: false,
+    coordinates: { x: 82, y: 30 },
+    ambientWhisper: '"Before the trees had names, the First Nucleus slumbered here..."',
+    icon: 'Landmark',
+  },
+  'heartwood_shrine': {
+    id: 'heartwood_shrine',
+    name: 'The Elder Heartwood Shrine',
+    title: 'The Core of Paramecia',
+    biome: 'Primordial Sanctum',
+    description: 'The monumental core tree of Whisperwood, whose roots span the entirety of Paramecia. A pulsing crystalline heart sits at its center, currently suffocated by creeping crimson blight.',
+    dangerLevel: 'Forbidden',
+    connectedLocations: ['spore_spires', 'blighted_hollow', 'sunken_monolith'],
+    isDiscovered: false,
+    coordinates: { x: 88, y: 70 },
+    ambientWhisper: '"Awaken us... or let the silence of the rot claim Paramecia forever."',
+    icon: 'Flame',
+  }
+};
+
+export const INITIAL_NPCS: Record<string, NPC> = {
+  valira: {
+    id: 'valira',
+    name: 'Elder Sporeweaver Valira',
+    title: 'Matriarch of Mycel Haven',
+    locationId: 'mycel_haven',
+    avatar: 'Sparkles',
+    relationshipStatus: 'Acquaintance',
+    affinity: 28,
+    maxAffinity: 100,
+    bio: 'The revered elder of Mycel Haven whose gentle murmurs can pacify agitated spore-blooms. She carries the emotional burdens of the entire enclave.',
+    personality: ['Empathetic', 'Scholarly', 'Maternal', 'Patient'],
+    favoriteGifts: ['Resonant Glowcap Cluster', 'Bioluminescent Salve', 'Ancient Spore Encodings'],
+    knownSecrets: [
+      'The red blight began when an ancient researcher attempted to harvest the living Heartwood’s tears.',
+      'Valira was once a student under the vanished archivist of the Cilia Pools.'
+    ],
+    revealedSecrets: [],
+    unlockedPerk: 'Mycorrhizal Grace: Resting restores +15 extra mana and vitality.',
+    greeting: '"Step into the glow of the hollow, child. The roots are unsettled today... tell me, what weighs upon your spirit?"',
+    communionWhisper: '"In every strand of mycelium lies an unspoken memory waiting for someone gentle enough to listen."'
+  },
+  orin: {
+    id: 'orin',
+    name: 'Scout Master Orin',
+    title: 'Ranger of the Murmuring Glen',
+    locationId: 'murmuring_glen',
+    avatar: 'Compass',
+    relationshipStatus: 'Stranger',
+    affinity: 15,
+    maxAffinity: 100,
+    bio: 'A vigilant tracker whose sharp senses have mapped the furthest bounds of Whisperwood. Beneath his guarded exterior lies grief over companions who vanished in the crimson rot.',
+    personality: ['Guarded', 'Loyal', 'Observant', 'Protective'],
+    favoriteGifts: ['Amber Nectar Phial', 'Obsidian Trench Knife', 'Dried Tea Mushrooms'],
+    knownSecrets: [
+      'Orin secretly blames himself for his scout squad straying too close to the Sunken Monolith.',
+      'He keeps an uncarved willow token dedicated to a mentor he failed to reach in time.'
+    ],
+    revealedSecrets: [],
+    unlockedPerk: 'Wayfinder Instinct: Forest journeys reveal hidden emotional nodes and reduce travel hazards.',
+    greeting: '"Keep your voice low and your eyes alert. The canopy has ears today, traveler. What brings you out into the glen?"',
+    communionWhisper: '"Silence in the woods isn’t empty. It’s the woods holding their breath, waiting for honest words."'
+  },
+  kaelen: {
+    id: 'kaelen',
+    name: 'Archivist Kaelen',
+    title: 'Keeper of Organelle Mysteries',
+    locationId: 'cilia_pools',
+    avatar: 'BookOpen',
+    relationshipStatus: 'Stranger',
+    affinity: 12,
+    maxAffinity: 100,
+    bio: 'A solitary cellular philosopher fascinated by pre-calamity organelle stones submerged beneath the cilia shallows. He treasures shared intellect and deep curiosity over casual chatter.',
+    personality: ['Intellectual', 'Eccentric', 'Analytical', 'Contemplative'],
+    favoriteGifts: ['Petrified Organelle Fragment', 'Ancient Parchment', 'Cytoplasmic Essence'],
+    knownSecrets: [
+      'The First Nucleus was not a temple, but a living empathic communication node linking all of Paramecia.',
+      'Kaelen believes the crimson rot is a metabolic fever—a cry for medicine and communion, not malice.'
+    ],
+    revealedSecrets: [],
+    unlockedPerk: 'Organelle Decryption: Insight rolls receive a +3 bonus when deciphering lore or ancient ruins.',
+    greeting: '"Ah! Tread carefully by the shallows! The cilia are performing their nocturnal alignment. Are you here to ponder the deep cellular history with me?"',
+    communionWhisper: '"We are not outside of Paramecia observing it; we are its circulating leukocytes, meant to understand its pain."'
+  },
+  fiona: {
+    id: 'fiona',
+    name: 'Bloomtender Fiona',
+    title: 'Gardener of the Spore Spires',
+    locationId: 'spore_spires',
+    avatar: 'Flower2',
+    relationshipStatus: 'Stranger',
+    affinity: 14,
+    maxAffinity: 100,
+    bio: 'A tender soul who tends to colossal, singing polypores high in the upper branches. She hums soothing frequencies to calm distressed fungal blooms.',
+    personality: ['Gentle', 'Intuitive', 'Dreamy', 'Kind-hearted'],
+    favoriteGifts: ['Bioluminescent Salve', 'Dew of the Canopy', 'Resonant Glowcap Cluster'],
+    knownSecrets: [
+      'The spores sing different harmonies depending on the purity of intent in the wanderer passing beneath them.',
+      'Fiona has nurtured a rare golden spore that can soothe even the most distressed woodland spirits.'
+    ],
+    revealedSecrets: [],
+    unlockedPerk: 'Flora Harmony: Natural wildlife and flora treat you as kin, extending warm bioluminescence to guide your way.',
+    greeting: '"Hush... listen with your heart. The amber polypore is humming a song of spring, even amidst the mist. Welcome up to the branches, gentle friend."',
+    communionWhisper: '"A mushroom does not take from the dead tree in cruelty; it turns sorrow into nourishment for tomorrow."'
+  },
+  sylva: {
+    id: 'sylva',
+    name: 'Sylva, the Slumbering Root-Mother',
+    title: 'Consciousness of the Elder Heartwood',
+    locationId: 'heartwood_shrine',
+    avatar: 'Heart',
+    relationshipStatus: 'Stranger',
+    affinity: 5,
+    maxAffinity: 100,
+    bio: 'The ancient primordial consciousness of the core tree. Ensnared by tangled crimson sorrow and isolation, Sylva does not seek to conquer or destroy, but weeps in loneliness for someone to understand the memory that broke her roots.',
+    personality: ['Ancient', 'Sorrowful', 'Enigmatic', 'Longing for Communion'],
+    favoriteGifts: ['Purified Sap Crystal', 'Pure Glowcap Pollen', 'Sporeweaver Sachet'],
+    knownSecrets: [
+      'The red rot is crystallized grief from an epoch when Paramecia was severed from its ancestral communion.',
+      'True purification comes not through blades or fire, but through shared tears and resonant remembrance.'
+    ],
+    revealedSecrets: [],
+    unlockedPerk: 'Unity with Paramecia: The entirety of Whisperwood pulses in joyful harmony with your spirit.',
+    greeting: '"You step into the hollow where tears turned to crimson stone. Will you listen to the song of our sorrow, or turn away like those before you?"',
+    communionWhisper: '"To heal is to remember without despair."'
+  }
+};
+
+export const INITIAL_QUESTS: Quest[] = [
+  {
+    id: 'main_quest_01',
+    title: 'Mending the Severed Threads',
+    description: 'Elder Sporeweaver Valira seeks to re-establish the severed mycorrhizal bond with Bloomtender Fiona at the Spore Spires and discover why the canopy songs turned anxious.',
+    giver: 'Elder Sporeweaver Valira',
+    giverId: 'valira',
+    status: 'active',
+    currentStage: 1,
+    totalStages: 3,
+    objective: 'Visit Bloomtender Fiona at the Towering Spore Spires and deliver Valira’s attuned Sporeweaver Sachet.',
+    reward: {
+      xp: 220,
+      gold: 60,
+      items: ['Heartwood Talisman', 'Resonant Glowcap Cluster'],
+      affinityReward: 25,
+      loreRewardTitle: 'The Sporeweavers of Mycel-Vara'
+    }
+  },
+  {
+    id: 'side_quest_01',
+    title: 'A Scout’s Unspoken Grief',
+    description: 'Scout Master Orin carries the heavy burden of a missing friend who vanished near the Murmuring Glen. Deepen your bond with Orin to help him find closure and healing.',
+    giver: 'Scout Master Orin',
+    giverId: 'orin',
+    status: 'active',
+    currentStage: 1,
+    totalStages: 2,
+    objective: 'Search the weeping stones in the Murmuring Glen for Orin’s lost scout pendant, then return it with empathy.',
+    reward: {
+      xp: 180,
+      gold: 50,
+      items: ['Obsidian Trench Knife'],
+      affinityReward: 30,
+      loreRewardTitle: 'The Whisperwood'
+    }
+  },
+  {
+    id: 'side_quest_02',
+    title: 'The Precursor Organelle',
+    description: 'Archivist Kaelen at the Cilia Pools is decoding ancient bio-luminescent glyphs carved into the Sunken Monolith. He seeks an empathic scholar to decipher the cellular frequencies.',
+    giver: 'Archivist Kaelen',
+    giverId: 'kaelen',
+    status: 'active',
+    currentStage: 1,
+    totalStages: 3,
+    objective: 'Travel to Cilia Pools, converse with Kaelen, and attune to the ancient cellular chant.',
+    reward: {
+      xp: 240,
+      gold: 75,
+      affinityReward: 25,
+      loreRewardTitle: 'Cytoplasmic Resonance'
+    }
+  },
+  {
+    id: 'main_quest_02',
+    title: 'The Heartwood Communion',
+    description: 'Rather than fighting the suffering roots, prepare a restorative draught of living amber and commune with Sylva at the Elder Heartwood Shrine to heal her ancient sorrow.',
+    giver: 'Bloomtender Fiona & Elder Valira',
+    giverId: 'fiona',
+    status: 'active',
+    currentStage: 1,
+    totalStages: 3,
+    objective: 'Gather pure nectar from the Cilia Pools and radiant spores from the Spires to weave the Draught of Remembrance.',
+    reward: {
+      xp: 400,
+      gold: 120,
+      items: ['Elixir of Membrane Fortitude'],
+      affinityReward: 50,
+      loreRewardTitle: 'The World of Paramecia'
+    }
+  }
+];
+
+export const INITIAL_LORE: LoreEntry[] = [
+  {
+    id: 'lore_world_01',
+    category: 'World',
+    title: 'The World of Paramecia',
+    summary: 'A living, breathing universe shaped by cellular mysticism and bio-arcane resonance.',
+    details: 'Paramecia is not made of inert rock and dirt, but of macroscopic living membranes, petrified organelle structures, and vast mycorrhizal ley lines. Every forest, river, and mountain pulses with slow metabolic life.',
+    isDiscovered: true,
+    icon: 'Globe',
+  },
+  {
+    id: 'lore_whisperwood_01',
+    category: 'World',
+    title: 'The Whisperwood',
+    summary: 'The ancient forest where trees murmur secrets and memories of forgotten ages.',
+    details: 'Named for the acoustic properties of its hollowed ironwood bark and psychoactive spore-clouds. Those with high Insight or Resonance can decipher warnings, hidden paths, and historical revelations whispered by the canopy.',
+    isDiscovered: true,
+    icon: 'Trees',
+  },
+  {
+    id: 'lore_creature_01',
+    category: 'Creatures',
+    title: 'Cilia-Beasts & Spore Stalkers',
+    summary: 'Predatory organisms adapted to the bioluminescent gloom.',
+    details: 'Creatures in Whisperwood often possess dense arrays of sensory cilia instead of traditional eyes, tracking vibrations in the damp moss and changes in spore density.',
+    isDiscovered: false,
+    icon: 'Bug',
+  },
+  {
+    id: 'lore_faction_01',
+    category: 'Factions',
+    title: 'The Sporeweavers of Mycel-Vara',
+    summary: 'Alchemists and mystics living in harmony with the fungal canopy.',
+    details: 'Practitioners of botanical alchemy who can distill healing extracts, defensive warded silk, and potent offensive powders from Whisperwood mushroom varieties.',
+    isDiscovered: true,
+    icon: 'Users',
+  },
+  {
+    id: 'lore_arcana_01',
+    category: 'Arcana',
+    title: 'Cytoplasmic Resonance',
+    summary: 'The foundational magic system of Paramecia.',
+    details: 'Mages do not draw mana from distant planes, but tap into the cellular fluid and bio-electric potentials humming throughout their own blood and the surrounding ecosystem.',
+    isDiscovered: true,
+    icon: 'Sparkles',
+  }
+];
+
+export const BESTIARY_ENEMIES: Record<string, Enemy> = {
+  'blight_tendril': {
+    id: 'blight_tendril',
+    name: 'Corrupted Blight-Tendril',
+    title: 'Parasitic Flora',
+    description: 'A crimson, whipping root pulsing with corrosive sap and barbed thorns.',
+    hp: 20,
+    maxHp: 20,
+    armorClass: 10,
+    attackPower: 5,
+    attackName: 'Barbed Lash',
+    specialAbility: {
+      name: 'Corrosive Spore Spray',
+      description: 'Sprays acidic spores dealing 7 damage and reducing armor class.',
+      cooldown: 3,
+      currentCooldown: 0,
+    },
+    sporesDropped: 8,
+    goldDropped: 12,
+    avatar: 'Flower2',
+  },
+  'cilia_stalker': {
+    id: 'cilia_stalker',
+    name: 'Mist Cilia-Stalker',
+    title: 'Apex Canopy Hunter',
+    description: 'A quadruped predator covered in undulating sensory filaments and razor-sharp chitin claws.',
+    hp: 32,
+    maxHp: 32,
+    armorClass: 12,
+    attackPower: 8,
+    attackName: 'Ripping Cilia Pounce',
+    specialAbility: {
+      name: 'Vibrational Ambush',
+      description: 'Lurks into mist, striking for critical damage next turn.',
+      cooldown: 4,
+      currentCooldown: 0,
+    },
+    sporesDropped: 15,
+    goldDropped: 25,
+    avatar: 'Bug',
+  },
+  'spore_golem': {
+    id: 'spore_golem',
+    name: 'Rotted Polypore Husk',
+    title: 'Animated Fungal Colossus',
+    description: 'A lumbering heap of petrified bark and toxic shelf fungus brought to malevolent life by corrupted marrow.',
+    hp: 45,
+    maxHp: 45,
+    armorClass: 14,
+    attackPower: 11,
+    attackName: 'Heavy Fungal Slam',
+    specialAbility: {
+      name: 'Spore Nova',
+      description: 'Detonates a burst of poisonous spores across the entire glade.',
+      cooldown: 3,
+      currentCooldown: 0,
+    },
+    sporesDropped: 25,
+    goldDropped: 40,
+    avatar: 'MountainSnow',
+  },
+  'blight_queen': {
+    id: 'blight_queen',
+    name: 'Heartwood Blight-Mother',
+    title: 'Avatar of the Parasitic Rot',
+    description: 'A horrifying amalgamation of eldritch crimson blooms, twisted bark, and weeping sap eyes nestled at the heart of the core tree.',
+    hp: 80,
+    maxHp: 80,
+    armorClass: 15,
+    attackPower: 14,
+    attackName: 'Eldritch Thorns & Cytoplasm Drain',
+    specialAbility: {
+      name: 'Paramecian Rupture',
+      description: 'Chokes the arena in suffocating red mist, dealing 18 damage.',
+      cooldown: 4,
+      currentCooldown: 0,
+    },
+    sporesDropped: 100,
+    goldDropped: 150,
+    avatar: 'Skull',
+  }
+};
